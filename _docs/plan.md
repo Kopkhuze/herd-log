@@ -25,6 +25,7 @@ _Scope agreed: 2026-12-06_
 | Connectivity | Patchy signal: version 1 works fully offline |
 | Backup | CSV export in version 1 |
 | Hosting budget | Free tiers only |
+| Stack | Plain JavaScript + SQLite in the browser (see section 8) |
 | Build approach | Built together, so the owner learns and can maintain it |
 
 ---
@@ -119,3 +120,23 @@ _Scope agreed: 2026-12-06_
 - Is a vaccination due for an animal that has **never** had that vaccine? (Currently: no, it only appears after its first dose.)
 - Should the carcass disposal method be a fixed list (e.g. buried, burned, collected) or free text?
 - Can cause of death be "unknown"?
+
+---
+
+## 8. Stack
+_Decided: 2026-12-06_
+
+**Plain JavaScript + SQLite running in the browser, installed on an Android phone as a progressive web app.**
+
+- **Pages:** plain HTML and a small amount of plain JavaScript. No framework, no build step.
+- **Data:** the official SQLite WebAssembly build, saved in the browser's private file storage (the `opfs-sahpool` mode, which needs no special server headers).
+- **Offline:** a service worker keeps the app's files on the phone.
+- **Hosting:** a free static host (GitHub Pages or Cloudflare Pages), which does not sleep.
+- **Version 1.5 sync:** Turso (SQLite-compatible) is the likely choice, so the same SQL runs on the phone and in the cloud.
+
+**Why:**
+- The owner knows Python and SQL well and has little JavaScript experience, and must be able to review the code. The core rules (status, corrections, due dates, CSV export) are written as SQL views, which keeps the JavaScript small and mostly glue.
+- Version 1 must work fully offline, which rules out a Python server app. Python in the browser (Pyodide) was rejected for slow start-up on a phone and the risk of losing data.
+- The phone is **Android**: Chrome supports installing web apps well and does not clear an installed app's data after a period without use.
+
+**Until sync arrives in version 1.5:** data still lives only on the phone, and uninstalling the app, clearing Chrome's data or losing the phone loses it. **Export to CSV regularly.**
