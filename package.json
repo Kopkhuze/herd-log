@@ -1,0 +1,14 @@
+{
+  "name": "herd-log",
+  "version": "0.1.0",
+  "description": "Offline cattle logging web app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

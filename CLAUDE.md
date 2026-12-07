@@ -4,7 +4,8 @@ Offline cattle logging web app. Plan: `_docs/plan.md`.
 
 ## Commands
 
-(filled in after issue #1 sets up the project)
+- `npm test` - run all tests (Node's built-in test runner, files ending in `.test.js`)
+- `npm start` - serve `app/` at http://localhost:8000
 
 ## Rules
 
