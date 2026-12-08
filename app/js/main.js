@@ -1,11 +1,19 @@
-// Start-up for the start page (index.html).
-// Shows two status lines: whether storage is kept, and whether the
-// database opened. They are separate on purpose, so one can be removed
-// without touching the other.
+// Start-up for the page (index.html), run once when the page loads.
+// Shows the view for the address hash (see router.js), then two status
+// lines: whether storage is kept, and whether the database opened. The
+// status lines are separate on purpose, so one can be removed without
+// touching the other.
+//
+// The database is opened here, once (importing db.js starts it). Moving
+// between views never reloads the page, so it is never opened again.
 
 import { databaseReady, isOpenInAnotherTab } from './db.js';
 import { askToKeepStorage } from './storage.js';
+import { startRouter } from './router.js';
 
+// The views do not wait for the database, so the menu and views still
+// show if it fails to open.
+startRouter();
 showStorageStatus();
 showDatabaseStatus();
 

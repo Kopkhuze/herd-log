@@ -7,12 +7,34 @@
   <!-- No icon yet. This empty one stops the browser asking for
        favicon.ico and logging a "not found" error. -->
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <h1>Herd Log</h1>
-  <!-- Filled in by js/main.js when the page starts. -->
-  <p id="storage-status"></p>
-  <p id="database-status">Opening database...</p>
+  <header>
+    <h1>Herd Log</h1>
+    <!-- The menu. Each link changes the address hash, and js/router.js
+         shows the matching view. Keep the order the same as VIEWS in
+         js/router.js (a test checks this). -->
+    <nav>
+      <a href="#/animals">Animals</a>
+      <a href="#/due">Due list</a>
+      <a href="#/birth">Birth</a>
+      <a href="#/vaccination">Vaccination</a>
+      <a href="#/sale">Sale</a>
+      <a href="#/death">Death</a>
+      <a href="#/purchase">Purchase</a>
+      <a href="#/export">Export</a>
+    </nav>
+  </header>
+
+  <!-- The current view is drawn here by js/router.js. -->
+  <main id="content"></main>
+
+  <footer>
+    <!-- Filled in by js/main.js when the page starts. -->
+    <p id="storage-status"></p>
+    <p id="database-status">Opening database...</p>
+  </footer>
 </body>
 </html>

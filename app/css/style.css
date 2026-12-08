@@ -1,0 +1,72 @@
+/* The one stylesheet for Herd Log. Phone first: it is laid out for a
+   narrow screen (360 px wide), and simply gets wider on a computer. */
+
+/* Widths include padding and borders, so nothing pokes out sideways. */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #1a1a1a;
+  background: #ffffff;
+  /* Keep lines a readable length on a wide computer screen. */
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0.75rem 0;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+/* The menu: a grid of buttons that wraps onto as many rows as needed
+   (three per row on a 360 px phone). */
+nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 6px;
+}
+
+nav a {
+  /* At least 48 px tall, so it is easy to tap with a thumb. */
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  text-align: center;
+  text-decoration: none;
+  color: #1a1a1a;
+  background: #eef2ea;
+  border: 1px solid #c5cfbd;
+  border-radius: 6px;
+}
+
+/* The menu item for the view you are on (router.js marks it). */
+nav a[aria-current="page"] {
+  font-weight: bold;
+  text-decoration: underline;
+  color: #ffffff;
+  background: #3d6b35;
+  border-color: #3d6b35;
+}
+
+button {
+  font: inherit;
+  min-height: 48px;
+  padding: 0 16px;
+}
+
+footer {
+  margin-top: 2rem;
+  border-top: 1px solid #c5cfbd;
+  color: #555555;
+}
