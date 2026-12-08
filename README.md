@@ -45,11 +45,36 @@ when the app starts. See [`app/sql/README.md`](app/sql/README.md) for how
 to add one. **Never edit, rename or delete a SQL file once it is
 committed**: add a new file to fix a mistake.
 
+## Offline use and new versions
+
+A service worker (`app/sw.js`) keeps a copy of every app file in the
+browser, so the app opens and works with no signal. It can also be
+installed from Chrome ("Install Herd Log"), using
+`app/manifest.webmanifest` and the icons in `app/icons/`.
+
+**Bump the version when publishing.** Whenever any file in `app/` has
+changed and you publish, add 1 to `VERSION` at the top of `app/sw.js`
+(e.g. `const VERSION = 1;` becomes `const VERSION = 2;`), in the same
+commit. Without the bump, phones never download the changed files.
+With it, an open app downloads the new version in the background, keeps
+running the old one, and switches the next time the app is opened.
+
+**Adding a file to `app/`:** add it to `APP_FILES` in `app/sw.js`, or
+`npm test` fails. SQL files are the exception: the service worker reads
+them from `app/sql/files.json` by itself.
+
+**While developing,** the cache would keep showing your old files. In
+Chrome, open DevTools > Application > Service workers and tick
+"Update on reload": each reload then loads your latest files.
+
 ## Folder layout
 
 ```
 app/            the web app: everything the browser loads
   index.html    the start page
+  sw.js         the service worker: keeps the app working offline
+  manifest.webmanifest  name and icons for installing the app
+  icons/        placeholder app icons (192 and 512 px PNG)
   js/           JavaScript for the pages
   sql/          SQL for the database and business rules, applied in
                 order on start-up (list: files.json)
@@ -59,6 +84,7 @@ app/            the web app: everything the browser loads
 scripts/
   serve.js      the local server used by "npm start"
 tests/          tests, run with "npm test"
+  offline-cache-list.test.js  checks app/sw.js and its list of files
   database-helper.js  openTestDatabase() for tests
   sql-examples/       example SQL files for testing the runner
 _docs/          plan and process documents
