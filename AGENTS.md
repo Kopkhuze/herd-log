@@ -7,7 +7,7 @@ Offline cattle logging web app. Plan: `_docs/plan.md`.
 - `npm test` - run all tests (Node's built-in test runner, files ending in `.test.js`)
 - `npm start` - serve `app/` at http://localhost:8000
 
-Requires Node.js LTS. Run `npm test` before reporting a task done.
+Requires Node.js 22.13 or newer. Run `npm test` before reporting a task done.
 
 ## Rules
 
