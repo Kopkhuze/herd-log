@@ -11,6 +11,10 @@
 //
 // The "?" marks are filled in, in order, from the list after the SQL.
 // Always pass values this way, never by gluing them into the SQL text.
+//
+// Wait for databaseReady() (below) before your first runSql.
+
+import { applySqlFiles } from './sql-files.js';
 
 const worker = new Worker(new URL('./db-worker.js', import.meta.url), { type: 'module' });
 
@@ -34,6 +38,42 @@ export function runSql(sql, params = []) {
     waiting.set(id, { resolve, reject });
     worker.postMessage({ id, sql, params });
   });
+}
+
+// Waits until the database is up to date (every file in app/sql/ applied,
+// see sql-files.js), then gives the SQLite version, e.g. '3.55.0'.
+// Throws an error if the database could not be opened or updated.
+//
+// Code in other files must wait for this before running its own SQL,
+// so that its tables exist:
+//
+//   import { databaseReady, runSql } from './db.js';
+//   await databaseReady();
+//   const rows = await runSql('select * from animals');
+//
+// It is safe to call as often as you like: the files are only applied
+// once per page load, and every caller waits for that same work.
+let readyPromise = null;
+export function databaseReady() {
+  if (!readyPromise) {
+    readyPromise = updateDatabase();
+  }
+  return readyPromise;
+}
+
+async function updateDatabase() {
+  await applySqlFiles(runSql, readSqlFile);
+  const rows = await runSql('select sqlite_version() as version');
+  return rows[0].version;
+}
+
+// Reads a file from app/sql/ over the network, e.g. readSqlFile('files.json').
+async function readSqlFile(name) {
+  const response = await fetch(new URL('../sql/' + name, import.meta.url));
+  if (!response.ok) {
+    throw new Error('could not load sql/' + name + ' (' + response.status + ' ' + response.statusText + ')');
+  }
+  return response.text();
 }
 
 // True if the error means the database is already open in another tab.
