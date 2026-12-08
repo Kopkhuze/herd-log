@@ -9,10 +9,5 @@
 ## Roles
 
 - PM - grooms an issue before anyone implements it, follows `_docs/team/pm.md`
-- Engineer - implements one groomed issue, follows `_docs/team/software-engineer.md`- No branches or pull requests: commit straight to main
-
-## Roles
-
-- PM - grooms an issue before anyone implements it, follows `_docs/team/pm.md`
 - Engineer - implements one groomed issue, follows `_docs/team/software-engineer.md`
 - QA - checks the result against the acceptance criteria, follows `_docs/team/qa-engineer.md`
