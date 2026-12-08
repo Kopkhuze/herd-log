@@ -4,8 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Herd Log</title>
+  <!-- No icon yet. This empty one stops the browser asking for
+       favicon.ico and logging a "not found" error. -->
+  <link rel="icon" href="data:,">
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <h1>Herd Log</h1>
+  <!-- Filled in by js/main.js when the page starts. -->
+  <p id="storage-status"></p>
+  <p id="database-status">Opening database...</p>
 </body>
 </html>

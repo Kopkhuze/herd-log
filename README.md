@@ -36,6 +36,9 @@ app/            the web app: everything the browser loads
   index.html    the start page
   js/           JavaScript for the pages
   sql/          SQL for the database and business rules
+  vendor/
+    sqlite-wasm/  SQLite for the browser, downloaded from sqlite.org
+                  (version and download address: VERSION.md there)
 scripts/
   serve.js      the local server used by "npm start"
 tests/          tests, run with "npm test"
