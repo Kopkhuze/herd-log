@@ -58,6 +58,9 @@ changed and you publish, add 1 to `VERSION` at the top of `app/sw.js`
 commit. Without the bump, phones never download the changed files.
 With it, an open app downloads the new version in the background, keeps
 running the old one, and switches the next time the app is opened.
+If you change `app/sw.js` but forget the bump, phones refuse the update
+(the install fails with "herd-log-vN already exists: bump VERSION") and
+keep running the old version, so bump and publish again.
 
 **Adding a file to `app/`:** add it to `APP_FILES` in `app/sw.js`, or
 `npm test` fails. SQL files are the exception: the service worker reads
@@ -65,7 +68,13 @@ them from `app/sql/files.json` by itself.
 
 **While developing,** the cache would keep showing your old files. In
 Chrome, open DevTools > Application > Service workers and tick
-"Update on reload": each reload then loads your latest files.
+"Bypass for network": each reload then loads your latest files from
+`npm start`. (Do not rely on "Update on reload": it reinstalls the
+service worker on every reload without a `VERSION` bump, which is now
+refused.)
+
+**The icons** in `app/icons/` are made by `node scripts/make-icons.js`
+(white "HL" on the app green). Run it again only to change them.
 
 ## Folder layout
 
@@ -83,6 +92,7 @@ app/            the web app: everything the browser loads
                   (version and download address: VERSION.md there)
 scripts/
   serve.js      the local server used by "npm start"
+  make-icons.js makes the placeholder icons in app/icons/
 tests/          tests, run with "npm test"
   offline-cache-list.test.js  checks app/sw.js and its list of files
   database-helper.js  openTestDatabase() for tests

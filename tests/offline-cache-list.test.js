@@ -2,6 +2,8 @@
 // offline:
 // - its cache list names every file in app/, so nothing is missing offline
 // - installing downloads everything fresh, or keeps nothing if a file fails
+// - installing is refused if this version's cache already exists (sw.js
+//   changed without a VERSION bump), so the running version is untouched
 // - it answers from the cache, and deletes older versions' caches
 //
 // The service worker normally runs in the browser. Here it is run in a
@@ -129,6 +131,9 @@ function runServiceWorker(options = {}) {
       async open(name) {
         return fakeCache(name);
       },
+      async has(name) {
+        return stored.has(name);
+      },
       async keys() {
         return [...stored.keys()];
       },
@@ -234,6 +239,32 @@ test('if any file fails to download, the install fails and keeps nothing', async
   await assert.rejects(sw.fire('install'), /sqlite3\.wasm/);
   assert.equal(sw.stored.has(sw.values.CACHE_NAME), false);
   assert.deepEqual([...sw.stored.get('herd-log-v0')], [[BASE, 'old page']]);
+});
+
+// sw.js changed but VERSION was not bumped: this version's cache already
+// exists and is the one the running version uses. The install must be
+// refused before anything is downloaded, written or deleted, whether the
+// downloads would have worked or not.
+for (const failing of [undefined, 'vendor/sqlite-wasm/sqlite3.wasm']) {
+  const label = failing ? 'and a download would fail' : 'and every download would work';
+  test(`if this version's cache already exists (VERSION not bumped) ${label}, the install is refused and the cache is left as it was`, async () => {
+    const sw = runServiceWorker({ failing });
+    const running = new Map([[BASE, 'running page'], [BASE + 'js/db.js', 'running db.js']]);
+    sw.stored.set(sw.values.CACHE_NAME, running);
+
+    await assert.rejects(sw.fire('install'), /already exists: bump VERSION/);
+    assert.equal(sw.stored.get(sw.values.CACHE_NAME), running);
+    assert.deepEqual([...running], [[BASE, 'running page'], [BASE + 'js/db.js', 'running db.js']]);
+    assert.equal(sw.downloads.length, 0);
+  });
+}
+
+test('on a first visit (no caches at all) the install works normally', async () => {
+  const sw = runServiceWorker();
+  assert.equal(sw.stored.size, 0);
+  await sw.fire('install');
+  assert.deepEqual([...sw.stored.keys()], [sw.values.CACHE_NAME]);
+  assert.ok(sw.stored.get(sw.values.CACHE_NAME).has(BASE));
 });
 
 test('activating deletes older Herd Log caches and keeps its own', async () => {

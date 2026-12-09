@@ -12,6 +12,9 @@
 //    every app file into a new cache (a store of saved files) named after
 //    VERSION, e.g. "herd-log-v2". If any file fails, the install fails, the
 //    new cache is thrown away, and the old version stays as it was.
+//    If a cache with that name already exists (sw.js was changed but
+//    VERSION was not bumped), the install is refused, so the running
+//    version's files are never touched.
 // 2. The new version then waits. The old version keeps running every open
 //    copy of the app, so nothing changes while something is being entered.
 // 3. "activate": once every copy of the app is closed, the next time the
@@ -28,7 +31,7 @@
 // BUMP THIS BY HAND whenever any file in app/ changes and you publish
 // (see README.md). Changing this line is what makes the browser notice a
 // new version and download all the files again.
-const VERSION = 1;
+const VERSION = 2;
 
 // The cache this version keeps its files in.
 const CACHE_NAME = 'herd-log-v' + VERSION;
@@ -78,6 +81,18 @@ self.addEventListener('install', (event) => {
 });
 
 async function downloadAllFiles() {
+  // Refuse to install if this version's cache already exists. That happens
+  // when sw.js was changed but VERSION was not bumped: the browser still
+  // installs the changed sw.js, but CACHE_NAME is then the cache the
+  // running version is using. Writing into it would mix old and new files,
+  // and the clean-up below would delete it if a download failed, so the
+  // app would no longer open offline. Refusing leaves the running version
+  // exactly as it was. This check is outside the "try" on purpose, so that
+  // the clean-up below never runs for it.
+  if (await caches.has(CACHE_NAME)) {
+    throw new Error(CACHE_NAME + ' already exists: bump VERSION in sw.js');
+  }
+
   try {
     // First the list of SQL files, so we know which ones to download.
     const sqlListResponse = await downloadFile(SQL_LIST);
@@ -96,7 +111,9 @@ async function downloadAllFiles() {
     }
   } catch (error) {
     // Something failed (e.g. the signal dropped halfway). Throw away the
-    // half-filled new cache. The old version's cache is not touched.
+    // half-filled new cache. It is this install's own cache (the check
+    // above makes sure it did not exist before), so the old version's
+    // cache is not touched.
     await caches.delete(CACHE_NAME);
     throw error;
   }
